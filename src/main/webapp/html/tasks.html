@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Или если вы используете ресурсы -->
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+
+</head>
+
+<body>
+<div class="container">
+    <h1>Task Manager</h1>
+
+    <!-- Форма для создания задачи -->
+    <form id="createForm">
+        <input type="text" id="description" required placeholder="Enter task description...">
+        <select id="status">
+            <option value="PAUSED">Paused</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="DONE">Done</option>
+        </select>
+        <button type="submit">Add Task</button>
+    </form>
+
+    <!-- Список задач -->
+    <div class="task-list">
+        <div th:each="task : ${tasks}" class="task">
+            <span class="task-description" th:text="${task.description}"></span>
+            <span class="task-status"
+                  th:classappend="'status-' + ${task.status}"
+                  th:text="${#strings.capitalizeWords(#strings.toLowerCase(#strings.replace(task.status, '_', ' ')))}">
+        </span>
+            <div class="task-actions">
+                <button class="edit-btn" th:data-id="${task.id}">Edit</button>
+                <button class="delete-btn" th:data-id="${task.id}">Delete</button>
+            </div>
+        </div>
+
+    </div>
+    <div class="pagination">
+        <!-- Кнопка "Previous" -->
+        <a th:if="${realPage > 0}"
+           th:href="@{'/?page=' + ${realPage - 1} + '&size=' + ${size}}"
+           class="page-link">← Previous</a>
+        <span th:unless="${realPage > 0}"
+              class="page-link disabled">← Previous</span>
+
+        <span class="page-info">Page [[${currentPage}]] of [[${totalPages}]]</span>
+
+        <!-- Кнопка "Next" -->
+        <a th:if="${realPage < totalPages - 1}"
+           th:href="@{'/?page=' + ${realPage + 1} + '&size=' + ${size}}"
+           class="page-link">Next →</a>
+        <span th:unless="${realPage < totalPages - 1}"
+              class="page-link disabled">Next →</span>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script></body>
+</html>
